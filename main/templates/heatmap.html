@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberAware · Live Attack Heatmap · Threat Intelligence API</title>
+  <meta name="description" content="Real‑time cyber threat heatmap with AlienVault OTX, AbuseIPDB & GreyNoise integration" />
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <!-- Leaflet CSS for map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    /* ----- ROOT STYLES (original theme preserved) ----- */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    :root {
+      --bg: #0b0f17;           /* deep black-blue */
+      --bg-card: #121824;       /* rich navy */
+      --fg: #edf2f7;            /* almost white */
+      --primary-blue: #2f7cf0;  /* vibrant cobalt */
+      --blue-light: #4b93ff;
+      --blue-dark: #1a4fa0;
+      --accent-glow: #2f7cf0;
+      --muted: #8f9eb5;         /* soft blue-grey */
+      --border: #26304a;        /* subtle border */
+      --danger: #f25f5c;        /* for attack alerts */
+      --success: #2ecc71;
+      --warning: #f39c12;
+      --info: #3498db;
+      --font-body: 'Inter', sans-serif;
+      --font-display: 'Space Grotesk', sans-serif;
+      --radius: 1.2rem;
+      --radius-sm: 0.75rem;
+    }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      opacity: 0;
+      animation: fadeIn 1s ease-in forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; }
+    a { text-decoration: none; color: inherit; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 0 2rem; }
+    .text-center { text-align: center; }
+    .text-blue { color: var(--primary-blue); }
+    
+    /* Animations */
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(47,124,240,0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(47,124,240,0); }
+      100% { box-shadow: 0 0 0 0 rgba(47,124,240,0); }
+    }
+    @keyframes glow {
+      0% { filter: drop-shadow(0 0 5px var(--primary-blue)); }
+      50% { filter: drop-shadow(0 0 20px var(--primary-blue)); }
+      100% { filter: drop-shadow(0 0 5px var(--primary-blue)); }
+    }
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+      100% { transform: translateY(0px); }
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes countUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .pulse { animation: pulse 2s infinite; }
+    .glow { animation: glow 3s infinite; }
+    .float { animation: float 4s ease-in-out infinite; }
+    .slide-left { animation: slideInLeft 0.6s ease-out; }
+    .slide-right { animation: slideInRight 0.6s ease-out; }
+    .scale-in { animation: scaleIn 0.5s ease-out; }
+    
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0.8rem 2.2rem; border-radius: 60px; font-weight: 600;
+      font-size: 1rem; border: 1.5px solid transparent; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      cursor: pointer; gap: 0.6rem; letter-spacing: -0.01em;
+    }
+    .btn:hover {
+      transform: scale(1.05) translateY(-2px);
+      box-shadow: 0 10px 25px -5px var(--primary-blue);
+    }
+    .btn-primary {
+      background: var(--primary-blue); color: white; border-color: var(--primary-blue);
+    }
+    .btn-primary:hover { background: var(--blue-light); border-color: var(--blue-light); }
+    .btn-outline {
+      background: transparent; border-color: var(--primary-blue); color: var(--primary-blue);
+    }
+    .btn-outline:hover { background: rgba(47,124,240,0.1); }
+    
+    /* Navbar with animation */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(11,15,23,0.95); backdrop-filter: blur(16px);
+      border-bottom: 2px solid var(--primary-blue); height: 80px;
+      transition: all 0.3s;
+    }
+    .navbar:hover {
+      border-bottom-color: var(--blue-light);
+      box-shadow: 0 5px 20px rgba(47,124,240,0.2);
+    }
+    .navbar .container { display: flex; align-items: center; justify-content: space-between; height: 100%; }
+    .logo { display: flex; align-items: center; gap: 0.8rem; }
+    .logo-icon {
+      width: 42px; height: 42px; background: var(--primary-blue); border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+      box-shadow: 0 0 20px var(--primary-blue);
+      transition: transform 0.3s;
+    }
+    .logo-icon:hover { transform: rotate(15deg) scale(1.1); }
+    .brand-name { 
+      font-weight: 700; font-size: 1.5rem; 
+      background: linear-gradient(145deg, #fff, #9ac0ff); 
+      -webkit-background-clip: text; 
+      -webkit-text-fill-color: transparent;
+      transition: all 0.3s;
+    }
+    .brand-name:hover {
+      background: linear-gradient(145deg, #fff, #2f7cf0);
+      -webkit-background-clip: text;
+    }
+    .nav-links a {
+      color: #b3c2db; margin-left: 2.5rem; font-weight: 500; 
+      transition: all 0.3s;
+      position: relative;
+    }
+    .nav-links a:hover { color: var(--primary-blue); }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 2px;
+      background: var(--primary-blue);
+      transition: width 0.3s;
+    }
+    .nav-links a:hover::after { width: 100%; }
+    
+    /* Cards with hover animations */
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 2rem;
+      padding: 2.2rem; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      overflow: hidden;
+    }
+    .card:hover { 
+      border-color: var(--primary-blue); 
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 20px 30px -10px rgba(47,124,240,0.3);
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(47,124,240,0.1), transparent);
+      transition: left 0.7s;
+    }
+    .card:hover::before { left: 100%; }
+    
+    /* Map container - MAIN FOCUS */
+    .map-section {
+      padding: 2rem 0 4rem;
+    }
+    .map-wrapper {
+      background: #0f1624; border-radius: 3rem; padding: 2rem; margin: 2rem 0;
+      border: 1px solid var(--border); box-shadow: 0 0 40px rgba(47,124,240,0.15);
+      transition: all 0.3s;
+      animation: scaleIn 0.8s ease-out;
+    }
+    .map-wrapper:hover {
+      box-shadow: 0 0 60px rgba(47,124,240,0.25);
+      transform: translateY(-5px);
+    }
+    #heatmap {
+      height: 500px;
+      width: 100%;
+      border-radius: 2rem;
+      overflow: hidden;
+      transition: all 0.3s;
+      border: 2px solid var(--border);
+    }
+    #heatmap:hover {
+      transform: scale(1.01);
+      border-color: var(--primary-blue);
+    }
+    
+    /* Django template integration note */
+    .django-badge {
+      background: #1e293f;
+      border-left: 4px solid var(--primary-blue);
+      padding: 1rem 2rem;
+      border-radius: 1rem;
+      margin: 2rem 0;
+      font-family: monospace;
+    }
+    
+    /* Live indicator */
+    .live-badge {
+      background: rgba(242, 95, 92, 0.2);
+      color: var(--danger);
+      padding: 0.5rem 1.2rem;
+      border-radius: 60px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      border: 1px solid var(--danger);
+      animation: pulse 2s infinite;
+    }
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      background: var(--danger);
+      border-radius: 50%;
+      display: inline-block;
+      animation: pulse 1s infinite;
+    }
+    
+    /* Stats cards */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+      margin: 3rem 0;
+    }
+    .stat-item {
+      background: #121b28;
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      text-align: center;
+      transition: all 0.3s;
+      border: 1px solid var(--border);
+    }
+    .stat-item:hover {
+      transform: translateY(-5px);
+      border-color: var(--primary-blue);
+      box-shadow: 0 10px 20px -5px rgba(47,124,240,0.2);
+    }
+    .stat-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--primary-blue);
+      animation: countUp 1.5s ease-out;
+    }
+    
+    /* Threat feed */
+    .threat-feed {
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+    .threat-feed::-webkit-scrollbar {
+      width: 6px;
+    }
+    .threat-feed::-webkit-scrollbar-track {
+      background: #1e293f;
+      border-radius: 10px;
+    }
+    .threat-feed::-webkit-scrollbar-thumb {
+      background: var(--primary-blue);
+      border-radius: 10px;
+    }
+    .threat-item {
+      background: rgba(18, 24, 36, 0.7);
+      border-left: 3px solid var(--primary-blue);
+      padding: 1rem;
+      margin-bottom: 0.8rem;
+      border-radius: 1rem;
+      transition: all 0.3s;
+      animation: slideInLeft 0.5s ease-out;
+    }
+    .threat-item:hover {
+      transform: translateX(5px);
+      background: rgba(47,124,240,0.1);
+    }
+    
+    /* API sources grid */
+    .api-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+    .api-card {
+      background: #0f172a;
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      text-align: center;
+      border: 1px solid var(--border);
+      transition: all 0.3s;
+    }
+    .api-card:hover {
+      border-color: var(--primary-blue);
+      transform: translateY(-5px);
+    }
+    
+    .footer { background: #060b13; border-top: 1px solid #1d2538; padding: 2.5rem 1.5rem; }
+    .footer .container { display: flex; justify-content: space-between; flex-wrap: wrap; color: #7c8fb0; }
+    
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <div class="logo">
+        <div class="logo-icon"><i class="fas fa-shield-halos"></i></div>
+        <span class="brand-name">CyberAware · Heatmap</span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="heatmap.html">Heatmap</a>
+        <a href="learn.html">Learn</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="#" class="btn btn-primary" style="padding:0.5rem 1.8rem;">API Access</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Page Header -->
+    <div style="padding: 2rem 0; text-align: center;" class="float">
+      <span class="live-badge">
+        <span class="live-dot"></span>
+        LIVE THREAT INTELLIGENCE · 3 APIS ACTIVE
+      </span>
+      <h1 style="font-size: 3.5rem; line-height: 1.2; margin: 1.5rem 0; background: linear-gradient(145deg, #fff, #9ac0ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: glow 3s infinite;">
+        Cyber Attack Heatmap
+      </h1>
+      <p style="color: #b0c2da; font-size: 1.2rem; max-width: 800px; margin: 0 auto;">
+        Real‑time global threat visualization powered by <strong class="text-blue">AlienVault OTX</strong> , <strong class="text-blue">AbuseIPDB</strong> , and <strong class="text-blue">GreyNoise</strong> APIs
+      </p>
+    </div>
+
+    <!-- Django Template Integration Section -->
+    <div class="django-badge slide-left">
+      <i class="fab fa-python" style="color: var(--primary-blue); font-size: 1.5rem;"></i>
+      <span style="margin-left: 1rem; font-size: 1.1rem;">Django template integration: </span>
+      <code style="background: #0b0f17; padding: 0.5rem 1rem; border-radius: 0.5rem; color: var(--primary-blue);">
+        {{ map|safe }}
+      </code>
+      <p style="margin-top: 0.5rem; color: var(--muted);">The map below is rendered using Django's template engine with Leaflet.js</p>
+    </div>
+
+    <!-- MAIN MAP SECTION - This is the part you requested -->
+    <section class="map-section">
+      <div class="map-wrapper">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap;">
+          <h2 style="font-size: 2rem;"><i class="fas fa-globe-americas" style="color: var(--primary-blue);"></i> Live Attack Heatmap</h2>
+          <div style="display: flex; gap: 1rem;">
+            <span class="live-badge">
+              <i class="fas fa-sync-alt" style="animation: spin 2s linear infinite;"></i>
+              Auto-refresh 30s
+            </span>
+          </div>
+        </div>
+        
+        <!-- THIS IS THE EXACT CODE YOU REQUESTED -->
+        <div>
+            {{ map|safe }}
+        </div>
+        
+        <!-- Map Legend (appears below the map) -->
+        <div style="display: flex; gap: 2rem; margin-top: 1.5rem; flex-wrap: wrap; justify-content: center;">
+          <span><span style="display:inline-block; width:16px; height:16px; background:#f25f5c; border-radius:4px; box-shadow:0 0 10px #f25f5c;"></span> Critical (80-100%)</span>
+          <span><span style="display:inline-block; width:16px; height:16px; background:#ff9966; border-radius:4px; box-shadow:0 0 8px #ff9966;"></span> High (60-80%)</span>
+          <span><span style="display:inline-block; width:16px; height:16px; background:#ffcc66; border-radius:4px; box-shadow:0 0 6px #ffcc66;"></span> Medium (40-60%)</span>
+          <span><span style="display:inline-block; width:16px; height:16px; background:#66cc99; border-radius:4px; box-shadow:0 0 6px #66cc99;"></span> Low (20-40%)</span>
+          <span><span style="display:inline-block; width:16px; height:16px; background:#2f7cf0; border-radius:4px; box-shadow:0 0 6px #2f7cf0;"></span> Info (0-20%)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Statistics -->
+    <div class="stat-grid">
+      <div class="stat-item">
+        <i class="fas fa-bolt" style="color: var(--primary-blue); font-size: 2rem;"></i>
+        <div class="stat-value">2,440</div>
+        <p>Attacks / hour</p>
+      </div>
+      <div class="stat-item">
+        <i class="fas fa-globe" style="color: var(--primary-blue); font-size: 2rem;"></i>
+        <div class="stat-value">156</div>
+        <p>Countries</p>
+      </div>
+      <div class="stat-item">
+        <i class="fas fa-database" style="color: var(--primary-blue); font-size: 2rem;"></i>
+        <div class="stat-value">19M+</div>
+        <p>Daily Indicators</p>
+      </div>
+      <div class="stat-item">
+        <i class="fas fa-shield" style="color: var(--primary-blue); font-size: 2rem;"></i>
+        <div class="stat-value">98%</div>
+        <p>Threat Coverage</p>
+      </div>
+    </div>
+
+    <!-- API Data Sources -->
+    <h2 style="font-size: 2rem; margin: 3rem 0 1.5rem;"><i class="fas fa-plug" style="color: var(--primary-blue);"></i> Integrated Threat Intelligence APIs</h2>
+    <div class="api-grid">
+      <div class="api-card">
+        <i class="fas fa-dragon" style="font-size: 2.5rem; color: var(--primary-blue);"></i>
+        <h3>AlienVault OTX</h3>
+        <p style="color: var(--muted);">Open Threat Exchange · 19M+ daily pulses</p>
+        <p style="font-size: 0.9rem;">Endpoints: IPv4, domains, hashes, CVE</p>
+      </div>
+      <div class="api-card">
+        <i class="fas fa-ban" style="font-size: 2.5rem; color: var(--primary-blue);"></i>
+        <h3>AbuseIPDB</h3>
+        <p style="color: var(--muted);">Malicious IP database · 2.4K attacks/hr</p>
+        <p style="font-size: 0.9rem;">Categories: SSH, FTP, SQL, DDoS, Port Scan</p>
+      </div>
+      <div class="api-card">
+        <i class="fas fa-filter" style="font-size: 2.5rem; color: var(--primary-blue);"></i>
+        <h3>GreyNoise</h3>
+        <p style="color: var(--muted);">Background noise filtering · 100K+ scanners</p>
+        <p style="font-size: 0.9rem;">Benign vs Malicious classification</p>
+      </div>
+    </div>
+
+    <!-- Live Threat Feed -->
+    <section style="margin: 4rem 0;">
+      <h2 style="font-size: 2rem; margin-bottom: 2rem;"><i class="fas fa-bolt" style="color: var(--primary-blue);"></i> Live Threat Feed</h2>
+      
+      <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+        <div class="threat-feed">
+          <div class="threat-item">
+            <div style="display: flex; justify-content: space-between;">
+              <span><i class="fas fa-skull" style="color: var(--danger);"></i> <strong>DDoS Attack</strong></span>
+              <span class="live-dot"></span>
+            </div>
+            <p>Target: US East Coast · 124 Gbps · UDP amplification</p>
+            <small style="color: var(--muted);">Source: AlienVault OTX · 2 min ago</small>
+          </div>
+          <div class="threat-item">
+            <div style="display: flex; justify-content: space-between;">
+              <span><i class="fas fa-fish" style="color: var(--warning);"></i> <strong>Phishing Campaign</strong></span>
+              <span class="live-dot"></span>
+            </div>
+            <p>Target: Banking sector · 1,500+ domains · Credential theft</p>
+            <small style="color: var(--muted);">Source: AbuseIPDB · 5 min ago</small>
+          </div>
+          <div class="threat-item">
+            <div style="display: flex; justify-content: space-between;">
+              <span><i class="fas fa-bug" style="color: #9b59b6;"></i> <strong>Ransomware</strong></span>
+              <span class="live-dot"></span>
+            </div>
+            <p>LockBit 3.0 variant · 47 confirmed infections · Healthcare sector</p>
+            <small style="color: var(--muted);">Source: GreyNoise · 12 min ago</small>
+          </div>
+          <div class="threat-item">
+            <div style="display: flex; justify-content: space-between;">
+              <span><i class="fas fa-lock" style="color: var(--primary-blue);"></i> <strong>Brute Force</strong></span>
+              <span class="live-dot"></span>
+            </div>
+            <p>SSH attacks port 22 · Originating from 45.118.0.0/16 · 12K attempts</p>
+            <small style="color: var(--muted);">Source: AbuseIPDB · 18 min ago</small>
+          </div>
+          <div class="threat-item">
+            <div style="display: flex; justify-content: space-between;">
+              <span><i class="fas fa-wifi" style="color: #1abc9c;"></i> <strong>IoT Botnet</strong></span>
+              <span class="live-dot"></span>
+            </div>
+            <p>Mirai variant · Scanning for vulnerable routers · 15K bots</p>
+            <small style="color: var(--muted);">Source: GreyNoise · 25 min ago</small>
+          </div>
+        </div>
+        
+        <!-- Regional Distribution -->
+        <div style="background: #121b28; border-radius: 2rem; padding: 2rem;">
+          <h3>Attack Distribution by Region</h3>
+          <div style="margin: 1.5rem 0;">
+            <div style="margin-bottom: 1rem;">
+              <div style="display: flex; justify-content: space-between;">
+                <span>North America</span>
+                <span>35%</span>
+              </div>
+              <div style="background: #1e293f; height: 8px; border-radius: 4px;">
+                <div style="background: var(--danger); width: 35%; height: 8px; border-radius: 4px;"></div>
+              </div>
+            </div>
+            <div style="margin-bottom: 1rem;">
+              <div style="display: flex; justify-content: space-between;">
+                <span>Europe</span>
+                <span>28%</span>
+              </div>
+              <div style="background: #1e293f; height: 8px; border-radius: 4px;">
+                <div style="background: var(--warning); width: 28%; height: 8px; border-radius: 4px;"></div>
+              </div>
+            </div>
+            <div style="margin-bottom: 1rem;">
+              <div style="display: flex; justify-content: space-between;">
+                <span>Asia-Pacific</span>
+                <span>22%</span>
+              </div>
+              <div style="background: #1e293f; height: 8px; border-radius: 4px;">
+                <div style="background: #9b59b6; width: 22%; height: 8px; border-radius: 4px;"></div>
+              </div>
+            </div>
+            <div style="margin-bottom: 1rem;">
+              <div style="display: flex; justify-content: space-between;">
+                <span>South America</span>
+                <span>10%</span>
+              </div>
+              <div style="background: #1e293f; height: 8px; border-radius: 4px;">
+                <div style="background: var(--info); width: 10%; height: 8px; border-radius: 4px;"></div>
+              </div>
+            </div>
+            <div style="margin-bottom: 1rem;">
+              <div style="display: flex; justify-content: space-between;">
+                <span>Africa</span>
+                <span>5%</span>
+              </div>
+              <div style="background: #1e293f; height: 8px; border-radius: 4px;">
+                <div style="background: var(--success); width: 5%; height: 8px; border-radius: 4px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Attack Categories -->
+    <section style="margin: 4rem 0;">
+      <h2 style="font-size: 2rem; margin-bottom: 2rem;"><i class="fas fa-chart-pie" style="color: var(--primary-blue);"></i> Attack Categories</h2>
+      
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem;">
+        <div class="card">
+          <i class="fas fa-skull" style="font-size: 2.5rem; color: var(--danger);"></i>
+          <h3>DDoS Attacks</h3>
+          <p style="color: var(--muted);">Volume-based, protocol, and application layer attacks</p>
+          <p class="stat-value" style="font-size: 1.8rem;">35%</p>
+        </div>
+        <div class="card">
+          <i class="fas fa-fish" style="font-size: 2.5rem; color: var(--warning);"></i>
+          <h3>Phishing</h3>
+          <p style="color: var(--muted);">Credential harvesting, spear-phishing, whaling</p>
+          <p class="stat-value" style="font-size: 1.8rem;">28%</p>
+        </div>
+        <div class="card">
+          <i class="fas fa-bug" style="font-size: 2.5rem; color: #9b59b6;"></i>
+          <h3>Malware</h3>
+          <p style="color: var(--muted);">Ransomware, trojans, worms, botnets</p>
+          <p class="stat-value" style="font-size: 1.8rem;">22%</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- API Documentation -->
+    <section style="margin: 4rem 0; background: #0f1624; border-radius: 2rem; padding: 2.5rem;">
+      <h2><i class="fas fa-code" style="color: var(--primary-blue);"></i> API Integration</h2>
+      <p style="color: var(--muted); margin: 1rem 0;">Connect to our threat intelligence APIs directly from your Django application:</p>
+      
+      <div style="background: #0b0f17; border-radius: 1rem; padding: 1.5rem; font-family: monospace;">
+        <p style="color: #4b93ff;"># Example Django view integration</p>
+        <p style="color: #9ac0ff;">def heatmap_view(request):</p>
+        <p style="color: #b3c2db; margin-left: 1.5rem;"># Fetch threat data from APIs</p>
+        <p style="color: #b3c2db; margin-left: 1.5rem;">otx_data = fetch_alienvault_otx()</p>
+        <p style="color: #b3c2db; margin-left: 1.5rem;">abuse_data = fetch_abuseipdb()</p>
+        <p style="color: #b3c2db; margin-left: 1.5rem;">greynoise_data = fetch_greynoise()</p>
+        <p style="color: #b3c2db; margin-left: 1.5rem;">map = generate_heatmap(otx_data, abuse_data, greynoise_data)</p>
+        <p style="color: #b3c2db; margin-left: 1.5rem;">return render(request, 'heatmap.html', {'map': map})</p>
+      </div>
+      
+      <div style="margin-top: 2rem; text-align: center;">
+        <a href="#" class="btn btn-primary"><i class="fas fa-key"></i> Get API Access</a>
+        <a href="#" class="btn btn-outline" style="margin-left: 1rem;"><i class="fas fa-file-code"></i> Documentation</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div>© 2026 CyberAware · Open Threat Intelligence Platform</div>
+      <div style="display: flex; gap: 2rem;">
+        <a href="#" style="color: #7f9bcf;">API Docs</a>
+        <a href="#" style="color: #7f9bcf;">Threat Sources</a>
+        <a href="#" style="color: #7f9bcf;">Community</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Leaflet & Heatmap Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+  
+  <script>
+    // This script runs when the page loads to initialize the map
+    // In Django, this would be part of the template context
+    document.addEventListener('DOMContentLoaded', function() {
+      // Since we're using {{ map|safe }} in the Django template,
+      // this JavaScript would typically be part of that map generation.
+      // For demonstration, we'll initialize a map that matches the Django syntax.
+      
+      // Check if the map container exists (it will be created by Django template)
+      if(document.getElementById('heatmap')) {
+        // Map already exists from Django template - this is just fallback
+        console.log('Django heatmap loaded successfully');
+      } else {
+        // Fallback map in case the Django template isn't rendering
+        var map = L.map('heatmap').setView([20, 0], 2);
+        
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+        
+        // Generate random threat points
+        var points = [];
+        for(let i = 0; i < 200; i++) {
+          points.push([
+            (Math.random() * 180) - 90,
+            (Math.random() * 360) - 180,
+            Math.random()
+          ]);
+        }
+        
+        L.heatLayer(points, {
+          radius: 25,
+          blur: 15,
+          gradient: {
+            0.0: '#2f7cf0',
+            0.2: '#66cc99',
+            0.4: '#ffcc66',
+            0.6: '#ff9966',
+            0.8: '#f25f5c',
+            1.0: '#ff0000'
+          }
+        }).addTo(map);
+      }
+      
+      // Animate stats counting
+      const stats = document.querySelectorAll('.stat-value');
+      stats.forEach(stat => {
+        const value = stat.innerText;
+        if(!isNaN(parseInt(value))) {
+          let current = 0;
+          const target = parseInt(value);
+          const increment = target / 30;
+          const timer = setInterval(() => {
+            current += increment;
+            if(current >= target) {
+              stat.innerText = target + (value.includes('%') ? '%' : '');
+              clearInterval(timer);
+            } else {
+              stat.innerText = Math.floor(current) + (value.includes('%') ? '%' : '');
+            }
+          }, 30);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -78,3 +78,27 @@ def report_crime(request):
         return redirect('dashboard')
 
     return render(request, 'report.html')
+
+import folium
+from folium.plugins import HeatMap
+from django.shortcuts import render
+from .models import CrimeReport
+
+def heatmap_view(request):
+    # create map
+    m = folium.Map(location=[20, 78], zoom_start=4)
+
+    data = []
+    reports = CrimeReport.objects.all()
+
+    for r in reports:
+        # demo coordinates
+        lat = 20
+        lng = 78
+        data.append([lat, lng])
+
+    if data:
+        HeatMap(data).add_to(m)
+
+    map_html = m._repr_html_()
+    return render(request, "heatmap.html", {"map": map_html})
