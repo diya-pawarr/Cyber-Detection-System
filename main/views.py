@@ -1,58 +1,21 @@
 from django.shortcuts import render, redirect
 from .models import CrimeReport
-import folium
-from .utils import detect_threat
 from django.contrib.auth.decorators import login_required
+from .utils import detect_threat
+import folium
+from folium.plugins import HeatMap
 
 def home(request):
     return render(request, 'home.html')
+
 
 @login_required
 def dashboard(request):
     reports = CrimeReport.objects.all()
     return render(request, 'dashboard.html', {'reports': reports})
 
-@login_required
-def report_crime(request):
-    if request.method == "POST":
-        title = request.POST['title']
-        description = request.POST['description']
-        ip = request.POST['ip']
-        location = request.POST['location']
-        threat = request.POST['threat']
-        severity = request.POST['severity']
 
-        CrimeReport.objects.create(
-            user=request.user,
-            title=title,
-            description=description,
-            ip_address=ip,
-            location=location,
-            threat_type=threat,
-            severity=severity
-        )
-
-        return redirect('dashboard')
-
-    return render(request, 'report.html')
-
-
-
-def heatmap(request):
-    map = folium.Map(location=[20,0], zoom_start=2)
-
-    reports = CrimeReport.objects.all()
-
-    for r in reports:
-        folium.Marker(
-            [20, 78],  # demo location
-            popup=r.title
-        ).add_to(map)
-
-    map_html = map._repr_html_()
-    return render(request, 'heatmap.html', {'map': map_html})
-
-
+# 🔴 STEP 2 WILL BE INSIDE THIS FUNCTION
 @login_required
 def report_crime(request):
     if request.method == "POST":
@@ -62,9 +25,14 @@ def report_crime(request):
         location = request.POST['location']
         threat = request.POST['threat']
 
-        # 👇 detection happens here
+        # detect severity automatically
         severity = detect_threat(ip)
 
+        # 🟢 STEP 2: ADD COORDINATES HERE
+        # For now we use demo coordinates
+        lat = 19.07   # Mumbai example
+        lng = 72.87
+
         CrimeReport.objects.create(
             user=request.user,
             title=title,
@@ -72,33 +40,62 @@ def report_crime(request):
             ip_address=ip,
             location=location,
             threat_type=threat,
-            severity=severity
+            severity=severity,
+            latitude=lat,
+            longitude=lng
         )
 
         return redirect('dashboard')
 
     return render(request, 'report.html')
 
+
+# 🔥 HEATMAP VIEW
 import folium
 from folium.plugins import HeatMap
 from django.shortcuts import render
 from .models import CrimeReport
 
 def heatmap_view(request):
-    # create map
-    m = folium.Map(location=[20, 78], zoom_start=4)
+    m = folium.Map(location=[20, 0], zoom_start=2, tiles="cartodb dark_matter")
 
     data = []
     reports = CrimeReport.objects.all()
 
+    total = reports.count()
+    high = reports.filter(severity="High").count()
+    medium = reports.filter(severity="Medium").count()
+    low = reports.filter(severity="Low").count()
+
     for r in reports:
-        # demo coordinates
-        lat = 20
-        lng = 78
-        data.append([lat, lng])
+        if r.latitude and r.longitude:
+            data.append([r.latitude, r.longitude])
+
+            color = "green"
+            if r.severity == "Medium":
+                color = "orange"
+            if r.severity == "High":
+                color = "red"
+
+            folium.CircleMarker(
+                location=[r.latitude, r.longitude],
+                radius=8,
+                popup=f"{r.title} ({r.severity})",
+                color=color,
+                fill=True
+            ).add_to(m)
 
     if data:
-        HeatMap(data).add_to(m)
+        HeatMap(data, radius=25).add_to(m)
 
     map_html = m._repr_html_()
-    return render(request, "heatmap.html", {"map": map_html})
+
+    context = {
+        "map": map_html,
+        "total": total,
+        "high": high,
+        "medium": medium,
+        "low": low
+    }
+
+    return render(request, "heatmap.html", context)
