@@ -1,0 +1,10 @@
+<form method="POST">
+    {% csrf_token %}
+    <input name="title" placeholder="Title"><br>
+    <textarea name="description"></textarea><br>
+    <input name="ip" placeholder="IP"><br>
+    <input name="location" placeholder="Location"><br>
+    <input name="threat" placeholder="Threat Type"><br>
+    <input name="severity" placeholder="Severity"><br>
+    <button type="submit">Submit</button>
+</form>

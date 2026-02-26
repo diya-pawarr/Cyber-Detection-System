@@ -1,0 +1,5 @@
+<h2>All Reports</h2>
+
+{% for r in reports %}
+<p>{{ r.title }} - {{ r.location }} - {{ r.threat_type }}</p>
+{% endfor %}
