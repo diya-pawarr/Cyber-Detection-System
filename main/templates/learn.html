@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>learn · cyber fundamentals</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #030b14;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            color: #eef3fc;
+            line-height: 1.6;
+            padding: 2rem 1.5rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* animated background grid (cyber) */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 60, 120, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 60, 120, 0.08) 1px, transparent 1px);
+            background-size: 45px 45px;
+            pointer-events: none;
+            z-index: -2;
+            animation: gridMove 18s infinite alternate;
+        }
+
+        @keyframes gridMove {
+            0% { opacity: 0.3; transform: scale(1); }
+            100% { opacity: 0.8; transform: scale(1.03); }
+        }
+
+        /* floating orbs (premium) */
+        .orb {
+            position: fixed;
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle at 40% 40%, #123a66, transparent 75%);
+            border-radius: 50%;
+            filter: blur(75px);
+            z-index: -3;
+            animation: orbDrift 22s infinite alternate ease-in-out;
+        }
+        .orb1 { top: -120px; left: -80px; background: #0b3460; }
+        .orb2 { bottom: -100px; right: -50px; width: 400px; height: 400px; background: #0b3b66; animation-duration: 26s; }
+
+        @keyframes orbDrift {
+            0% { transform: translate(0, 0) scale(1); opacity: 0.4; }
+            100% { transform: translate(90px, 60px) scale(1.4); opacity: 0.8; }
+        }
+
+        /* main learn container */
+        .learn-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(6, 16, 28, 0.65);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: 3.5rem;
+            padding: 3rem 3.2rem;
+            box-shadow: 0 40px 80px -25px #000000, 0 0 0 1px rgba(0, 140, 255, 0.3) inset, 0 0 50px rgba(0, 80, 200, 0.3);
+            border: 1px solid rgba(40, 120, 255, 0.25);
+            animation: containerAppear 1.4s ease-out;
+        }
+
+        @keyframes containerAppear {
+            0% { opacity: 0; transform: scale(0.96) translateY(25px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* header */
+        .learn-header {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2.8rem;
+            flex-wrap: wrap;
+        }
+
+        .learn-header i {
+            font-size: 3.5rem;
+            color: #3b82f6;
+            filter: drop-shadow(0 0 25px #3b82f6);
+            animation: iconWave 3.5s infinite alternate;
+        }
+
+        @keyframes iconWave {
+            0% { transform: rotate(-2deg) scale(1); }
+            100% { transform: rotate(2deg) scale(1.08); }
+        }
+
+        .learn-header h1 {
+            font-size: 3.2rem;
+            font-weight: 700;
+            background: linear-gradient(145deg, #ffffff, #aac9ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+            text-shadow: 0 0 15px #004c99;
+        }
+
+        .badge {
+            background: #0c1f35;
+            color: #9ac7ff;
+            font-weight: 600;
+            padding: 0.5rem 1.5rem;
+            border-radius: 60px;
+            border: 1px solid #2d68c4;
+            box-shadow: 0 0 20px #003d99;
+            margin-left: auto;
+            font-size: 0.95rem;
+        }
+        .badge i { margin-right: 8px; color: #3b82f6; }
+
+        /* content cards – each paragraph in a premium block */
+        .content-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+            margin: 2.8rem 0 2rem;
+        }
+
+        .learn-card {
+            background: rgba(8, 22, 40, 0.7);
+            backdrop-filter: blur(6px);
+            border-radius: 2.8rem;
+            padding: 2.5rem 3rem;
+            border: 1px solid #274e7c;
+            box-shadow: 0 25px 45px -25px #000000, 0 0 0 1px #1e4a8a inset;
+            transition: all 0.25s;
+            animation: cardSlide 0.9s backwards;
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+        }
+
+        .learn-card:nth-child(1) { animation-delay: 0.15s; }
+        .learn-card:nth-child(2) { animation-delay: 0.3s; }
+        .learn-card:nth-child(3) { animation-delay: 0.45s; }
+
+        @keyframes cardSlide {
+            0% { opacity: 0; transform: translateX(-25px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+
+        .learn-card:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 30px 60px -20px #0a3170, 0 0 0 2px #3b82f6 inset;
+            background: rgba(10, 28, 52, 0.8);
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            background: #102c48;
+            color: #3b82f6;
+            padding: 1.2rem;
+            border-radius: 2rem;
+            border: 1px solid #2d68c4;
+            box-shadow: 0 0 30px #0d2e55;
+            transition: 0.2s;
+        }
+
+        .learn-card:hover .card-icon {
+            transform: scale(1.05) rotate(2deg);
+            color: #a0c8ff;
+            border-color: white;
+        }
+
+        .text-content {
+            flex: 1;
+        }
+
+        .text-content p {
+            font-size: 1.2rem;
+            color: #d6e6ff;
+            margin-bottom: 1rem;
+            line-height: 1.7;
+        }
+
+        .text-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .highlight {
+            color: white;
+            font-weight: 500;
+            background: linear-gradient(90deg, #1e4f9e, transparent);
+            padding: 0.1rem 0.8rem;
+            border-radius: 30px;
+            display: inline-block;
+        }
+
+        /* severity badges row – visual classification */
+        .severity-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            margin-top: 1.5rem;
+        }
+        .sev-pill {
+            background: #0a1e32;
+            border: 1px solid;
+            padding: 0.4rem 1.4rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .sev-pill.critical { border-color: #b81b1b; color: #ffa0a0; }
+        .sev-pill.high { border-color: #c45b1e; color: #f9b483; }
+        .sev-pill.medium { border-color: #caa523; color: #ffdd99; }
+        .sev-pill.low { border-color: #1f7a4c; color: #a6f0c0; }
+
+        /* knowledge footer – additional */
+        .knowledge-footer {
+            margin-top: 3rem;
+            padding: 2rem 2.5rem;
+            background: linear-gradient(145deg, #0b2038, #02101f);
+            border-radius: 3rem;
+            border: 1px solid #2d5580;
+            box-shadow: 0 20px 40px -15px #000c1a;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 2rem;
+            animation: footerGlow 5s infinite alternate;
+        }
+
+        @keyframes footerGlow {
+            0% { border-color: #2d5580; box-shadow: 0 20px 40px -15px #000c1a; }
+            100% { border-color: #3b82f6; box-shadow: 0 25px 60px -10px #003f99; }
+        }
+
+        .footer-quote {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            color: #c4dcff;
+        }
+        .footer-quote i {
+            font-size: 2rem;
+            color: #3b82f6;
+        }
+        .footer-quote span {
+            font-size: 1.2rem;
+            font-style: italic;
+        }
+
+        .live-badge {
+            background: #0d2a44;
+            padding: 0.7rem 2rem;
+            border-radius: 60px;
+            border: 1px solid #3b82f6;
+        }
+        .live-badge i {
+            color: #2aff6e;
+            margin-right: 8px;
+            animation: blink 1.4s infinite;
+        }
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* responsive */
+        @media (max-width: 700px) {
+            .learn-container { padding: 2rem 1.5rem; }
+            .learn-header h1 { font-size: 2.5rem; }
+            .learn-card { flex-direction: column; align-items: center; text-align: center; }
+            .card-icon { margin-bottom: 0.5rem; }
+            .badge { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+
+    <div class="learn-container">
+        <!-- header with title -->
+        <div class="learn-header">
+            <i class="fas fa-graduation-cap"></i>
+            <h1>cybersecurity learn</h1>
+            <div class="badge"><i class="fas fa-shield-halos"></i> fundamentals · awareness</div>
+        </div>
+
+        <!-- main content: three paragraphs exactly as provided, each in attractive card -->
+        <div class="content-grid">
+            <!-- first paragraph block -->
+            <div class="learn-card">
+                <div class="card-icon"><i class="fas fa-skull-crosswind"></i></div>
+                <div class="text-content">
+                    <p><span class="highlight">understanding threats</span> — The Learn section of this platform is designed to educate users about cybersecurity fundamentals, common attack techniques, threat detection methods, and best security practices. Understanding cyber threats is the first step toward building a secure digital environment. This section explains how different types of cyber attacks such as malware, phishing, ransomware, data breaches, and Distributed Denial of Service (DDoS) attacks operate and how they impact individuals and organizations. By learning how attackers exploit system vulnerabilities, weak authentication mechanisms, and human errors, users can better recognize warning signs and prevent potential incidents.</p>
+                </div>
+            </div>
+
+            <!-- second paragraph block -->
+            <div class="learn-card">
+                <div class="card-icon"><i class="fas fa-shield-halos"></i></div>
+                <div class="text-content">
+                    <p><span class="highlight">defensive strategies</span> — In addition to understanding threats, this page also focuses on defensive strategies and modern protection techniques. Users can learn about firewalls, encryption, antivirus systems, multi-factor authentication, intrusion detection systems, and real-time monitoring tools. The importance of regular software updates, secure password practices, and safe browsing habits is emphasized to reduce the risk of cyber attacks. Awareness training plays a critical role in strengthening cybersecurity, as many attacks succeed due to lack of knowledge or careless online behavior.</p>
+                </div>
+            </div>
+
+            <!-- third paragraph block with extra classification info -->
+            <div class="learn-card">
+                <div class="card-icon"><i class="fas fa-diagram-project"></i></div>
+                <div class="text-content">
+                    <p><span class="highlight">risk & response</span> — This learning module also introduces the concept of threat severity classification, risk assessment, and incident response planning. By understanding how threats are categorized into low, medium, high, and critical levels, users gain insight into how security systems prioritize and handle different risks. Overall, this section aims to build foundational cybersecurity knowledge, encourage proactive security measures, and promote responsible digital practices for a safer online experience.</p>
+                    
+                    <!-- severity pill example (matches the classification) -->
+                    <div class="severity-row">
+                        <span class="sev-pill critical">critical</span>
+                        <span class="sev-pill high">high</span>
+                        <span class="sev-pill medium">medium</span>
+                        <span class="sev-pill low">low</span>
+                        <span style="color:#7ca9ff; margin-left: 0.8rem;"><i class="fas fa-arrow-trend-up"></i> real‑time scoring</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- attractive footer with quote / reinforcement -->
+        <div class="knowledge-footer">
+            <div class="footer-quote">
+                <i class="fas fa-quote-right"></i>
+                <span>knowledge is the best defense — human layer + technology</span>
+            </div>
+            <div class="live-badge">
+                <i class="fas fa-circle"></i> learn · protect · repeat
+            </div>
+        </div>
+
+        <!-- tiny note: awareness first -->
+        <div style="margin-top: 1.8rem; text-align: right; color: #5a7ea8; font-size: 0.9rem; border-top: 1px dashed #1f4060; padding-top: 1rem;">
+            <i class="fas fa-eye"></i> 70% of breaches involve human error — awareness reduces risk
+        </div>
+    </div>
+
+    <!-- floating micro badge (optional) -->
+    <div style="position: fixed; bottom: 20px; left: 30px; background: #0d1d32; color: #b3d6ff; padding: 0.5rem 1.5rem; border-radius: 50px; border: 1px solid #2d5580; backdrop-filter: blur(6px); font-size: 0.9rem; box-shadow: 0 0 20px #001a33;">
+        <i class="fas fa-shield" style="color: #40df40;"></i> learn · module 1 – fundamentals
+    </div>
+</body>
+</html>

@@ -8,11 +8,16 @@ from folium.plugins import HeatMap
 def home(request):
     return render(request, 'home.html')
 
+def threat_data(request):
+    return render(request, 'threat.html')
 
-@login_required
+def learn(request):
+    return render(request, 'learn.html')
+
 def dashboard(request):
-    reports = CrimeReport.objects.all()
-    return render(request, 'dashboard.html', {'reports': reports})
+    return render(request, 'dashboard.html')
+
+
 
 
 # 🔴 STEP 2 WILL BE INSIDE THIS FUNCTION

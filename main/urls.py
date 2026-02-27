@@ -6,6 +6,8 @@ urlpatterns = [
     path('', views.home, name='home'),
     path('dashboard/', views.dashboard, name='dashboard'),
     path('report/', views.report_crime, name='report'),
+    path('threat/', views.threat_data, name='threat'),
+    path('learn/', views.learn, name='learn'),
 
     path('heatmap/', views.heatmap_view, name='heatmap'),   # 👈 ADD THIS
 

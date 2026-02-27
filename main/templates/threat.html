@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS THREAT · premium ending</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #03070e;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            color: #edf2f9;
+            line-height: 1.5;
+            padding: 2rem 1.5rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* animated background grid */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 40, 80, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 40, 80, 0.1) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: -1;
+            animation: gridPulse 8s infinite alternate;
+        }
+
+        @keyframes gridPulse {
+            0% { opacity: 0.3; transform: scale(1); }
+            100% { opacity: 0.8; transform: scale(1.02); }
+        }
+
+        /* floating orbs */
+        .orb {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle at 30% 30%, #1e4f9e, transparent 70%);
+            border-radius: 50%;
+            filter: blur(70px);
+            z-index: -2;
+            animation: orbMove 20s infinite alternate ease-in-out;
+        }
+        .orb1 { top: -100px; left: -100px; background: #0a3c77; }
+        .orb2 { bottom: -50px; right: -20px; width: 400px; height: 400px; background: #103a66; animation-duration: 25s; }
+
+        @keyframes orbMove {
+            0% { transform: translate(0, 0) scale(1); opacity: 0.4; }
+            100% { transform: translate(100px, 70px) scale(1.3); opacity: 0.7; }
+        }
+
+        /* premium container */
+        .premium-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(4, 12, 24, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 3rem;
+            padding: 2.5rem 2.5rem;
+            box-shadow: 0 35px 70px -20px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 160, 255, 0.25) inset, 0 0 40px rgba(0, 110, 255, 0.2);
+            border: 1px solid rgba(30, 100, 200, 0.2);
+            animation: containerFade 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes containerFade {
+            0% { opacity: 0; transform: translateY(30px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* header */
+        .threat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2.8rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+            animation: slideIn 1s ease-out;
+        }
+
+        @keyframes slideIn {
+            0% { opacity: 0; transform: translateX(-20px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+
+        .title-section h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff 0%, #9ac0ff 80%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.25rem;
+            text-shadow: 0 0 15px #0055ff80;
+            animation: glowPulse 3s infinite alternate;
+        }
+
+        @keyframes glowPulse {
+            0% { text-shadow: 0 0 5px #0055ff40; }
+            100% { text-shadow: 0 0 20px #2d7eff, 0 0 35px #003b99; }
+        }
+
+        .badge {
+            background: #0b1d30;
+            color: #9ac7ff;
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 0.45rem 1.2rem;
+            border-radius: 40px;
+            border: 1px solid #2d68c4;
+            display: inline-block;
+            box-shadow: 0 0 15px #0044ff66;
+            animation: badgeFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes badgeFloat {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-4px); box-shadow: 0 0 25px #2d7eff; }
+            100% { transform: translateY(0); }
+        }
+
+        .status-panel {
+            display: flex;
+            gap: 2rem;
+            background: rgba(0, 15, 30, 0.7);
+            backdrop-filter: blur(8px);
+            padding: 1rem 2.2rem;
+            border-radius: 70px;
+            border: 1px solid #244d7a;
+            box-shadow: 0 15px 30px -10px #000000, 0 0 0 1px #2d68c4 inset;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            transition: 0.2s;
+            cursor: default;
+        }
+        .stat-item:hover {
+            transform: scale(1.08);
+            filter: drop-shadow(0 0 8px #3b82f6);
+        }
+
+        .stat-value {
+            font-weight: 700;
+            font-size: 1.6rem;
+            color: white;
+            text-shadow: 0 0 10px #3b82f6;
+        }
+
+        .pulse-counter {
+            animation: counterPulse 1.8s infinite;
+        }
+        @keyframes counterPulse {
+            0% { opacity: 1; text-shadow: 0 0 5px #3b82f6; }
+            50% { opacity: 0.9; text-shadow: 0 0 20px #3b82f6, 0 0 35px #0044ff; }
+        }
+
+        /* cards */
+        .insight-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2.8rem;
+        }
+
+        .threat-card {
+            background: rgba(8, 18, 32, 0.8);
+            backdrop-filter: blur(6px);
+            border-radius: 2.5rem;
+            padding: 2rem 1.8rem;
+            border: 1px solid #203e60;
+            box-shadow: 0 25px 40px -18px black;
+            transition: all 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+            animation: cardPop 0.9s backwards;
+            animation-delay: calc(0.1s * var(--i, 1));
+        }
+
+        .threat-card:nth-child(1) { --i: 1; }
+        .threat-card:nth-child(2) { --i: 2; }
+        .threat-card:nth-child(3) { --i: 3; }
+        .threat-card:nth-child(4) { --i: 4; }
+
+        @keyframes cardPop {
+            0% { opacity: 0; transform: scale(0.9) translateY(30px); filter: blur(4px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+        }
+
+        .threat-card:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 30px 50px -15px #1e3a8a, 0 0 0 2px #3b82f6 inset;
+            transform: translateY(-10px) scale(1.02);
+            background: rgba(12, 28, 48, 0.9);
+        }
+
+        .card-header i {
+            font-size: 2.2rem;
+            color: #3b82f6;
+            background: #102c44;
+            padding: 0.9rem;
+            border-radius: 22px;
+            border: 1px solid #2d68c4;
+            transition: 0.2s;
+        }
+        .threat-card:hover .card-header i {
+            transform: rotate(5deg) scale(1.1);
+            color: #80b4ff;
+            box-shadow: 0 0 25px #3b82f6;
+        }
+
+        .severity-tag {
+            display: inline-block;
+            border-radius: 30px;
+            padding: 0.35rem 1.4rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border: 1px solid;
+            margin-right: 0.6rem;
+            transition: 0.15s;
+            animation: tagGlow 2s infinite alternate;
+        }
+        .severity-tag:hover {
+            transform: scale(1.1);
+            filter: brightness(1.3);
+        }
+
+        /* heatmap & stats */
+        .viz-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .heatmap-panel, .attack-stats {
+            background: rgba(6, 16, 28, 0.7);
+            backdrop-filter: blur(5px);
+            border-radius: 2.5rem;
+            padding: 1.8rem 2rem;
+            border: 1px solid #26496b;
+            box-shadow: 0 20px 30px -15px #000000;
+            transition: 0.3s;
+            animation: fadeUp 1.1s backwards;
+        }
+        .heatmap-panel:hover, .attack-stats:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 0 30px #0a3466;
+        }
+
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 0.5rem;
+        }
+
+        .heat-cell {
+            aspect-ratio: 1 / 0.8;
+            border-radius: 10px;
+            background: #0a1a30;
+            border: 1px solid #1f3f60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255,255,255,0.3);
+            font-size: 0.7rem;
+            font-weight: 600;
+            transition: 0.2s;
+            animation: cellWave 0.6s backwards;
+            animation-delay: calc(0.02s * var(--cell-order, 1));
+        }
+
+        .heat-cell.l1 { background: #0b1d39; border-color: #264673; }
+        .heat-cell.l2 { background: #133a62; border-color: #2d5b99; }
+        .heat-cell.l3 { background: #1e5090; border-color: #3a78c2; }
+        .heat-cell.l4 { background: #2d6bc0; border-color: #5794e6; color: #eee;}
+        .heat-cell.l5 { background: #3b82f6; border-color: #90c0ff; color: white; text-shadow: 0 0 8px black; }
+
+        .heat-cell:hover {
+            transform: scale(1.2);
+            z-index: 5;
+            border-color: white;
+            box-shadow: 0 0 25px #3b82f6;
+            color: white;
+        }
+
+        @keyframes cellWave {
+            0% { opacity: 0; transform: scale(0.5); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #1e3a5a;
+            transition: 0.2s;
+            animation: rowSlide 0.7s backwards;
+            animation-delay: calc(0.07s * var(--row-order, 1));
+        }
+        .stat-row:hover {
+            transform: translateX(8px);
+            background: rgba(20, 60, 120, 0.2);
+            border-radius: 18px;
+            padding-left: 1rem;
+        }
+
+        .stat-bar {
+            width: 140px;
+            height: 8px;
+            background: #1d334d;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2563eb, #60a5fa, #a0c8ff);
+            border-radius: 20px;
+            width: 0;
+            animation: barGrow 1.2s ease-out forwards;
+        }
+
+        @keyframes barGrow {
+            0% { width: 0; }
+            100% { width: var(--target-width); }
+        }
+
+        /* prevention section (original) */
+        .prevention-section {
+            background: rgba(5, 18, 34, 0.75);
+            backdrop-filter: blur(8px);
+            border-radius: 2.8rem;
+            padding: 2.5rem 2.8rem;
+            border: 1px solid #2e5380;
+            margin-top: 2rem;
+            box-shadow: 0 20px 35px -10px black;
+            animation: slideBottom 1s;
+        }
+
+        @keyframes slideBottom {
+            0% { opacity: 0; transform: translateY(40px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .pill {
+            background: rgba(10, 28, 50, 0.8);
+            backdrop-filter: blur(4px);
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            border: 1px solid #3466a3;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s;
+            animation: pillFlicker 3s infinite alternate;
+        }
+
+        .pill:hover {
+            background: #1a3f6e;
+            transform: scale(1.1) translateY(-4px);
+            border-color: #80b4ff;
+            box-shadow: 0 0 30px #3b82f6;
+            cursor: default;
+        }
+
+        @keyframes pillFlicker {
+            0% { border-color: #2d68c4; box-shadow: 0 0 5px #0047b3; }
+            100% { border-color: #80b4ff; box-shadow: 0 0 20px #3b82f6; }
+        }
+
+        /* ========== ATTRACTIVE ENDING SECTION (with paragraph) ========== */
+        .conclusion-sentinel {
+            margin-top: 3rem;
+            border-radius: 3rem;
+            background: linear-gradient(145deg, #071a2e, #010e1b);
+            padding: 3rem 3.5rem;
+            border: 1px solid #2b5580;
+            box-shadow: 0 40px 60px -25px #000d1a, 0 0 0 2px rgba(59,130,246,0.3) inset, 0 0 70px #0a3466;
+            position: relative;
+            overflow: hidden;
+            animation: conclusionFloat 5s infinite alternate ease-in-out;
+        }
+
+        .conclusion-sentinel::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -20%;
+            width: 150%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 30%, rgba(30,100,255,0.15), transparent 70%);
+            animation: rotateGlow 16s infinite linear;
+            z-index: 0;
+        }
+
+        @keyframes rotateGlow {
+            0% { transform: rotate(0deg) scale(1); opacity: 0.3; }
+            50% { transform: rotate(3deg) scale(1.05); opacity: 0.7; }
+            100% { transform: rotate(0deg) scale(1); opacity: 0.3; }
+        }
+
+        @keyframes conclusionFloat {
+            0% { transform: translateY(0); box-shadow: 0 40px 60px -25px #000d1a, 0 0 0 2px #2d68c4 inset; }
+            100% { transform: translateY(-8px); box-shadow: 0 50px 70px -15px #001a33, 0 0 0 4px #3b82f6 inset; }
+        }
+
+        .conclusion-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .conclusion-header {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .conclusion-header i {
+            font-size: 3.5rem;
+            color: #3b82f6;
+            filter: drop-shadow(0 0 25px #3b82f6);
+            animation: iconSway 3s infinite alternate;
+        }
+
+        @keyframes iconSway {
+            0% { transform: rotate(-3deg) scale(1); }
+            100% { transform: rotate(3deg) scale(1.1); }
+        }
+
+        .conclusion-header h2 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #fff, #adcbff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.01em;
+        }
+
+        .conclusion-paragraph {
+            font-size: 1.3rem;
+            line-height: 1.7;
+            color: #e0ecff;
+            max-width: 1000px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            background: rgba(0, 20, 50, 0.4);
+            padding: 2rem 2.5rem;
+            border-radius: 3rem;
+            border: 1px solid #3b82f6;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 40px #0a2c55;
+            animation: paragraphGlow 4s infinite alternate;
+        }
+
+        @keyframes paragraphGlow {
+            0% { border-color: #2d68c4; box-shadow: 0 0 30px #0a2c55; }
+            100% { border-color: #80b4ff; box-shadow: 0 0 60px #1e4f9e; }
+        }
+
+        .conclusion-paragraph i {
+            color: #5f9eff;
+            margin-right: 10px;
+        }
+
+        .conclusion-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+
+        .cyber-signature {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: #0b1c31;
+            padding: 1rem 2.2rem;
+            border-radius: 40px;
+            border: 1px solid #2d68c4;
+        }
+
+        .cyber-signature span {
+            color: #b5d0ff;
+            font-weight: 300;
+        }
+
+        .glow-button {
+            background: transparent;
+            border: 1.5px solid #3b82f6;
+            color: #b5d0ff;
+            padding: 1rem 2.8rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: 0.25s;
+            cursor: default;
+            box-shadow: 0 0 30px #003d99;
+            animation: buttonPulse 3s infinite;
+        }
+
+        .glow-button:hover {
+            background: #3b82f6;
+            color: black;
+            box-shadow: 0 0 60px #3b82f6;
+            border-color: white;
+            transform: scale(1.05);
+        }
+
+        @keyframes buttonPulse {
+            0% { box-shadow: 0 0 15px #0044ff; }
+            50% { box-shadow: 0 0 40px #3b82f6; }
+            100% { box-shadow: 0 0 15px #0044ff; }
+        }
+
+        .live-icon-small {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: #1eff6e;
+            border-radius: 50%;
+            box-shadow: 0 0 20px #00ff88;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* final footer note (refined) */
+        .footer-note {
+            margin-top: 2.5rem;
+            color: #6688bb;
+            text-align: right;
+            border-top: 1px dashed #2b5580;
+            padding-top: 1.5rem;
+            font-size: 1rem;
+            animation: opacityPulse 5s infinite;
+        }
+
+        @keyframes opacityPulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+    </style>
+</head>
+<body>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+
+    <div class="premium-container">
+        <!-- header -->
+        <div class="threat-header">
+            <div class="title-section">
+                <h1>NEXUS THREAT<span class="live-icon-small" style="margin-left: 10px;"></span></h1>
+                <span class="badge"><i class="fas fa-shield-halos" style="margin-right: 8px;"></i>实时监控 · LIVE · 4K telemetry</span>
+            </div>
+            <div class="status-panel">
+                <div class="stat-item">
+                    <i class="fas fa-bolt stat-icon" style="color:#3b82f6;"></i>
+                    <div><span class="stat-value pulse-counter" id="activeThreatCounter">147</span> <span class="stat-label">active</span></div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-skull stat-icon" style="color:#ff5e7c;"></i>
+                    <div><span class="stat-value" id="criticalCounter">12</span> <span class="stat-label">critical</span></div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-map-marked-alt stat-icon"></i>
+                    <div><span class="stat-value">34</span> <span class="stat-label">origins</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- threat cards -->
+        <div class="insight-grid">
+            <div class="threat-card"><div class="card-header"><i class="fas fa-virus"></i><h3>Malware & ransomware</h3></div><div class="card-desc" style="color:#c1d9ff;">Infections, trojans, encrypting ransomware. Often delivered via phishing.</div><div><span class="severity-tag sev-critical">CRITICAL</span><span class="severity-tag sev-high">HIGH</span></div></div>
+            <div class="threat-card"><div class="card-header"><i class="fas fa-fish"></i><h3>Phishing · social eng.</h3></div><div class="card-desc" style="color:#c1d9ff;">Deceptive messages, vishing, credential theft via human factor.</div><div><span class="severity-tag sev-high">HIGH</span><span class="severity-tag sev-medium">MEDIUM</span></div></div>
+            <div class="threat-card"><div class="card-header"><i class="fas fa-user-ninja"></i><h3>APT & stealth</h3></div><div class="card-desc" style="color:#c1d9ff;">Undetected for months, exfiltrating IP and state secrets.</div><div><span class="severity-tag sev-critical">CRITICAL</span><span class="severity-tag sev-high">HIGH</span></div></div>
+            <div class="threat-card"><div class="card-header"><i class="fas fa-database"></i><h3>SQLi · zero‑day · DDoS</h3></div><div class="card-desc" style="color:#c1d9ff;">Injection, unknown exploits, and volumetric disruption.</div><div><span class="severity-tag sev-high">HIGH</span><span class="severity-tag sev-critical">CRITICAL</span></div></div>
+        </div>
+
+        <!-- heatmap + stats -->
+        <div class="viz-section">
+            <div class="heatmap-panel">
+                <h4><i class="fas fa-globe-americas" style="color:#3b82f6;"></i> live attack heatmap <span style="font-size:0.8rem; background:#102435; padding:4px 12px; border-radius:40px;">← hover for intensity</span></h4>
+                <div class="heatmap-grid">
+                    <div class="heat-cell l5" style="--cell-order:1;">12</div><div class="heat-cell l3" style="--cell-order:2;">8</div><div class="heat-cell l4" style="--cell-order:3;">10</div><div class="heat-cell l5" style="--cell-order:4;">14</div><div class="heat-cell l2" style="--cell-order:5;">4</div><div class="heat-cell l4" style="--cell-order:6;">11</div><div class="heat-cell l5" style="--cell-order:7;">15</div><div class="heat-cell l3" style="--cell-order:8;">7</div><div class="heat-cell l4" style="--cell-order:9;">9</div><div class="heat-cell l2" style="--cell-order:10;">3</div><div class="heat-cell l1" style="--cell-order:11;">2</div><div class="heat-cell l3" style="--cell-order:12;">6</div>
+                    <div class="heat-cell l3" style="--cell-order:13;">7</div><div class="heat-cell l4" style="--cell-order:14;">10</div><div class="heat-cell l5" style="--cell-order:15;">17</div><div class="heat-cell l5" style="--cell-order:16;">19</div><div class="heat-cell l3" style="--cell-order:17;">8</div><div class="heat-cell l2" style="--cell-order:18;">5</div><div class="heat-cell l4" style="--cell-order:19;">12</div><div class="heat-cell l4" style="--cell-order:20;">13</div><div class="heat-cell l3" style="--cell-order:21;">7</div><div class="heat-cell l1" style="--cell-order:22;">1</div><div class="heat-cell l2" style="--cell-order:23;">4</div><div class="heat-cell l3" style="--cell-order:24;">6</div>
+                    <div class="heat-cell l2" style="--cell-order:25;">3</div><div class="heat-cell l5" style="--cell-order:26;">22</div><div class="heat-cell l5" style="--cell-order:27;">24</div><div class="heat-cell l4" style="--cell-order:28;">14</div><div class="heat-cell l4" style="--cell-order:29;">13</div><div class="heat-cell l3" style="--cell-order:30;">9</div><div class="heat-cell l5" style="--cell-order:31;">21</div><div class="heat-cell l5" style="--cell-order:32;">18</div><div class="heat-cell l3" style="--cell-order:33;">8</div><div class="heat-cell l2" style="--cell-order:34;">5</div><div class="heat-cell l2" style="--cell-order:35;">4</div><div class="heat-cell l3" style="--cell-order:36;">7</div>
+                    <div class="heat-cell l1" style="--cell-order:37;">2</div><div class="heat-cell l2" style="--cell-order:38;">4</div><div class="heat-cell l3" style="--cell-order:39;">6</div><div class="heat-cell l3" style="--cell-order:40;">8</div><div class="heat-cell l2" style="--cell-order:41;">5</div><div class="heat-cell l4" style="--cell-order:42;">11</div><div class="heat-cell l5" style="--cell-order:43;">16</div><div class="heat-cell l5" style="--cell-order:44;">14</div><div class="heat-cell l4" style="--cell-order:45;">10</div><div class="heat-cell l3" style="--cell-order:46;">7</div><div class="heat-cell l2" style="--cell-order:47;">5</div><div class="heat-cell l2" style="--cell-order:48;">3</div>
+                </div>
+                <div class="region-labels" style="display:flex; justify-content:space-between; margin-top:1rem;"><span>🇺🇸 AMER</span> <span>🇪🇺 EUR</span> <span>🇯🇵 ASIA</span> <span>🇦🇪 ME</span> <span>🇿🇦 AFR</span></div>
+                <div style="margin-top:1.5rem; background: #0f1e31; border-radius: 30px; padding:0.7rem 1.5rem; display:flex; gap:10px;"><i class="fas fa-chart-line" style="color:#3b82f6;"></i> <span>24h change: <span style="color:#90ff90;">+13% APT</span> · dwell time 12d</span></div>
+            </div>
+            <div class="attack-stats">
+                <h4><i class="fas fa-chart-pie"></i> classification · frequency</h4>
+                <div class="stat-row" style="--row-order:1;"><div class="stat-name"><i class="fas fa-biohazard"></i> Malware</div><div class="stat-bar"><div class="bar-fill" style="--target-width:82%; width:0%"></div></div><span>82%</span></div>
+                <div class="stat-row" style="--row-order:2;"><div class="stat-name"><i class="fas fa-envelope-open-text"></i> Phishing</div><div class="stat-bar"><div class="bar-fill" style="--target-width:71%; width:0%"></div></div><span>71%</span></div>
+                <div class="stat-row" style="--row-order:3;"><div class="stat-name"><i class="fas fa-mask"></i> APT</div><div class="stat-bar"><div class="bar-fill" style="--target-width:43%; width:0%"></div></div><span>43%</span></div>
+                <div class="stat-row" style="--row-order:4;"><div class="stat-name"><i class="fas fa-plug"></i> DDoS/SQLi</div><div class="stat-bar"><div class="bar-fill" style="--target-width:57%; width:0%"></div></div><span>57%</span></div>
+                <div class="stat-row" style="--row-order:5;"><div class="stat-name"><i class="fas fa-user-secret"></i> Insider</div><div class="stat-bar"><div class="bar-fill" style="--target-width:22%; width:0%"></div></div><span>22%</span></div>
+                <div class="stat-row" style="--row-order:6;"><div class="stat-name"><i class="fas fa-bug"></i> Zero‑day</div><div class="stat-bar"><div class="bar-fill" style="--target-width:16%; width:0%"></div></div><span>16%</span></div>
+            </div>
+        </div>
+
+        <!-- prevention section (original) -->
+        </head>
+<body>
+      <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #030b14;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+            color: #edf2f9;
+        }
+
+        /* premium card container */
+        .defense-premium {
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(6, 18, 32, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 4rem;
+            padding: 3rem 3.5rem;
+            border: 1px solid rgba(0, 140, 255, 0.3);
+            box-shadow: 0 40px 80px -20px #000000, 0 0 0 2px rgba(59,130,246,0.3) inset, 0 0 70px #103a70;
+            animation: containerGlow 5s infinite alternate;
+        }
+
+        @keyframes containerGlow {
+            0% { box-shadow: 0 40px 80px -20px #000, 0 0 0 2px #1e4a8a inset; }
+            100% { box-shadow: 0 50px 100px -15px #001c3d, 0 0 0 4px #3b82f6 inset; }
+        }
+
+        /* header with attractive icon */
+        .defense-header {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2.8rem;
+            flex-wrap: wrap;
+        }
+
+        .defense-header i {
+            font-size: 3.8rem;
+            color: #3b82f6;
+            filter: drop-shadow(0 0 25px #3b82f6);
+            animation: iconFloat 3s infinite alternate;
+        }
+
+        @keyframes iconFloat {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-8px) rotate(2deg); }
+        }
+
+        .defense-header h2 {
+            font-size: 2.8rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #ffffff, #9ac7ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.01em;
+            text-shadow: 0 0 20px #0055aa;
+        }
+
+        /* attractive grid for the three items (MFA, encryption, firewall) */
+        .showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin: 3rem 0 3.5rem;
+        }
+
+        .premium-pill-card {
+            background: rgba(0, 20, 45, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 3rem;
+            padding: 2.5rem 2rem;
+            border: 1px solid #2d5580;
+            box-shadow: 0 25px 40px -20px #000000;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.2);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            animation: cardRise 1s backwards;
+        }
+
+        .premium-pill-card:nth-child(1) { animation-delay: 0.1s; }
+        .premium-pill-card:nth-child(2) { animation-delay: 0.25s; }
+        .premium-pill-card:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes cardRise {
+            0% { opacity: 0; transform: translateY(50px) scale(0.9); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .premium-pill-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 30%, rgba(59,130,246,0.2), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.5s;
+            z-index: 0;
+        }
+
+        .premium-pill-card:hover {
+            transform: translateY(-15px) scale(1.03);
+            border-color: #3b82f6;
+            box-shadow: 0 35px 60px -15px #1e3a8a, 0 0 0 2px #3b82f6 inset;
+        }
+
+        .premium-pill-card:hover::before {
+            opacity: 1;
+        }
+
+        .pill-icon {
+            font-size: 3.2rem;
+            color: #3b82f6;
+            background: #102b48;
+            padding: 1.2rem;
+            border-radius: 2.5rem;
+            border: 1px solid #2d68c4;
+            margin-bottom: 1.8rem;
+            transition: 0.3s;
+            z-index: 2;
+            box-shadow: 0 0 30px #003d99;
+        }
+
+        .premium-pill-card:hover .pill-icon {
+            transform: rotate(6deg) scale(1.1);
+            color: #a0c8ff;
+            border-color: white;
+            box-shadow: 0 0 50px #3b82f6;
+        }
+
+        .pill-title {
+            font-size: 2rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 0.6rem;
+            text-shadow: 0 0 10px #3b82f6;
+            z-index: 2;
+        }
+
+        .pill-desc {
+            color: #b8d4ff;
+            font-size: 1rem;
+            line-height: 1.5;
+            z-index: 2;
+            max-width: 240px;
+        }
+
+        /* special active glow for each */
+        .pill-glow {
+            margin-top: 1.2rem;
+            font-size: 0.9rem;
+            color: #8fc5ff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #0a1f36;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            border: 1px solid #2d5580;
+            z-index: 2;
+        }
+
+        .pill-glow i {
+            font-size: 0.8rem;
+            color: #37ff7c;
+            text-shadow: 0 0 8px #00ff80;
+        }
+
+        /* ========== ATTRACTIVE PARAGRAPH SECTION (blends with defense) ========== */
+        .defense-summary {
+            margin-top: 2.5rem;
+            background: linear-gradient(135deg, #08223b, #031020);
+            border-radius: 3rem;
+            padding: 2.5rem 3rem;
+            border: 1px solid #2d68c4;
+            box-shadow: 0 20px 50px -10px #000d1a, 0 0 0 1px #3b82f6 inset;
+            position: relative;
+            animation: summaryPulse 5s infinite alternate;
+        }
+
+        @keyframes summaryPulse {
+            0% { border-color: #2d68c4; box-shadow: 0 20px 50px -10px #000d1a, 0 0 0 1px #2d68c4 inset; }
+            100% { border-color: #80b4ff; box-shadow: 0 30px 70px -10px #002858, 0 0 0 3px #3b82f6 inset; }
+        }
+
+        .summary-paragraph {
+            font-size: 1.4rem;
+            line-height: 1.7;
+            color: #e2eeff;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .summary-paragraph i {
+            color: #3b82f6;
+            margin-right: 12px;
+        }
+
+        .quote-row {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            background: rgba(255,255,255,0.02);
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            border: 1px dashed #2d68c4;
+            width: fit-content;
+        }
+
+        .quote-row span {
+            font-size: 1.2rem;
+            font-style: italic;
+            color: #b8d6ff;
+        }
+
+        /* decorative live dot */
+        .live-dot {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            background: #28f028;
+            border-radius: 50%;
+            box-shadow: 0 0 20px #21ff80;
+            animation: blinkLive 1.2s infinite;
+            margin-left: 8px;
+        }
+
+        @keyframes blinkLive {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* final extra touch */
+        .defense-footer-note {
+            margin-top: 2rem;
+            display: flex;
+            justify-content: flex-end;
+            color: #608ac7;
+            font-size: 0.9rem;
+            border-top: 1px solid #1e3f60;
+            padding-top: 1.5rem;
+        }
+
+        @media (max-width: 800px) {
+            .showcase-grid { grid-template-columns: 1fr; }
+            .defense-premium { padding: 2rem; }
+        }
+    </style>
+    <div class="defense-premium">
+        <!-- header -->
+        <div class="defense-header">
+            <i class="fas fa-shield-halos"></i>
+            <h2>proactive defense · prevention first</h2>
+        </div>
+
+        <!-- attractive grid for MFA/2FA , encryption at rest , firewall & IDS -->
+        <div class="showcase-grid">
+            <!-- MFA/2FA card -->
+            <div class="premium-pill-card">
+                <div class="pill-icon"><i class="fas fa-key"></i></div>
+                <div class="pill-title">MFA / 2FA</div>
+                <div class="pill-desc">Multi-layer authentication to block unauthorized access, even if credentials are stolen.</div>
+                <div class="pill-glow"><i class="fas fa-circle"></i> active on 98% of endpoints</div>
+            </div>
+            <!-- encryption at rest -->
+            <div class="premium-pill-card">
+                <div class="pill-icon"><i class="fas fa-lock"></i></div>
+                <div class="pill-title">encryption at rest</div>
+                <div class="pill-desc">Data encrypted on disks, databases, and backups — AES-256, hardware backed.</div>
+                <div class="pill-glow"><i class="fas fa-circle"></i> at rest & in transit</div>
+            </div>
+            <!-- firewall & IDS -->
+            <div class="premium-pill-card">
+                <div class="pill-icon"><i class="fas fa-fire"></i></div>
+                <div class="pill-title">firewall & IDS</div>
+                <div class="pill-desc">Deep packet inspection, real-time intrusion detection, and automated threat blocking.</div>
+                <div class="pill-glow"><i class="fas fa-circle"></i> 9.2k threats blocked / day</div>
+            </div>
+        </div>
+
+        <!-- ATTRACTIVE PARAGRAPH SECTION (matches the image + extra) -->
+        <div class="defense-summary">
+            <div class="summary-paragraph">
+                <div>
+                    <i class="fas fa-quote-left" style="font-size: 2rem; vertical-align: middle;"></i> 
+                    <span style="font-weight: 300;">Cyber threats are an evolving challenge that requires constant vigilance, technological innovation, and strategic planning. Implementing a comprehensive threat detection and response system not only strengthens digital infrastructure but also ensures long-term data protection and operational stability in an increasingly connected world.</span>
+                </div>
+                <div class="quote-row">
+                    <i class="fas fa-shield" style="color: #3b82f6;"></i>
+                    <span>— zero trust · real-time monitoring · AI defense</span>
+                    <span class="live-dot"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- footer note (clean) -->
+        <div class="defense-footer-note">
+            <i class="fas fa-robot" style="margin-right: 12px;"></i> 24/7 proactive protection · human layer 
+        </div>
+    </div>
+
+    <!-- extra micro interaction: small live badge (optional) -->
+    <div style="position: fixed; bottom: 20px; right: 30px; background: #0e1f30; color: #b3d0ff; padding: 0.6rem 1.4rem; border-radius: 40px; border: 1px solid #2d68c4; font-size: 0.9rem; backdrop-filter: blur(8px);">
+        <i class="fas fa-shield" style="color: #3ef03e;"></i> live posture · proactive
+    </div>
+</body>
